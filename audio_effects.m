@@ -1,4 +1,7 @@
-% Distortion effect
+%DISTORT Apply hard clipping to an audio signal.
+%   DISTORTED = DISTORT(SIGNAL, THRESHOLD) limits samples to the range
+%   [-THRESHOLD, THRESHOLD]. SIGNAL may contain one or more channels.
+%   The function also plots the resulting signal.
 function [distorted] = distort(signal, threshold)
 distorted = signal;
 distorted(signal > threshold) = threshold;
@@ -6,7 +9,10 @@ distorted(signal < -threshold) = -threshold;
 figure, plot(distorted), title("Signal With Distortion");
 end
 
-% Echo effect
+%ADDECHO Add one delayed copy of an audio signal.
+%   ECHOED = ADDECHO(SIGNAL, FS, DELAY, ECHOAMP) adds a copy scaled by
+%   ECHOAMP after DELAY milliseconds. FS is the sampling rate in hertz.
+%   The output is extended to include the full echo and is also plotted.
 function [echoed] = addEcho(signal, fs, delay, echoAmp)
 delaySamples = round((delay/1000) * fs);
 echoed = zeros(length(signal) + delaySamples, size(signal, 2));
@@ -15,7 +21,13 @@ echoed(delaySamples + (1:length(signal)), :) = echoed(delaySamples + (1:length(s
 figure, plot(echoed), title("Signal With Echo"); 
 end
 
-% Reverberation effect
+%REVERBERATE Create a simple reverberation from random delayed reflections.
+%   REVERBERATED = REVERBERATE(SIGNAL, FS, NBREFLECTIONS, MAXDELAY,
+%   AMPDECAY, CUTOFFDECAY) adds NBREFLECTIONS copies at random delays from
+%   1 to MAXDELAY milliseconds. FS is in hertz. Each reflections
+%   amplitude and low-pass cutoff are progressively reduced using AMPDECAY
+%   and CUTOFFDECAY, respectively. The output is extended by MAXDELAY
+%   milliseconds and plotted. Random delays mean results can vary per run.
 function [reverberated] = reverberate(signal, fs, nbReflections, maxDelay, ampDecay, cutoffDecay)
 addedSamples = round((maxDelay/1000) * fs);
 reverberated = zeros(length(signal)+addedSamples, size(signal, 2));
@@ -32,7 +44,13 @@ end
 figure, plot(reverberated), title("Signal With Reverberation");
 end
 
-% Chorus effect
+%ADDCHORUS Add a sinusoidally modulated delayed copy of an audio signal.
+%   CHORUS = ADDCHORUS(SIGNAL, FS, BASEDELAY, DELAYDEPTH, FM, AMP) mixes
+%   SIGNAL with a copy whose delay varies sinusoidally. FS is the sampling
+%   rate in hertz; BASEDELAY and DELAYDEPTH are in seconds; FM is the
+%   modulation frequency in hertz; AMP scales the delayed copy. Samples
+%   without a corresponding earlier input sample are left unchanged.
+%   The resulting signal is also plotted.
 function [chorus] = addChorus(signal, fs, baseDelay, delayDepth, fm, amp)
 samples = 1:length(signal);
 t = samples / fs;
@@ -47,6 +65,10 @@ figure, plot(chorus), title("Signal With Chorus");
 end
 
 
+
+% Demo: read file, play and plot the original, then apply each
+% effect in sequence. Each result is played and saved to the corresponding 
+% subfolder of the results directory; press a key between effects to continue.
 fileName = 'audio_4.wav';
 [y, fs] = audioread(strcat('samples/', fileName));
 figure, plot(y), title("Original Signal");
