@@ -47,22 +47,23 @@ figure, plot(chorus), title("Signal With Chorus");
 end
 
 
-[y, fs] = audioread('audio_4.wav');
+fileName = 'audio_4.wav';
+[y, fs] = audioread(strcat('samples/', fileName));
 figure, plot(y), title("Original Signal");
 sound(y, fs)
 waitforbuttonpress
 distortedSignal = distort(y, 0.15);
 sound(distortedSignal, fs);
-audiowrite("audio_4_distorted.wav", distortedSignal, fs);
+audiowrite(strcat('results/distorted/', fileName), distortedSignal, fs);
 waitforbuttonpress
 echoSignal = addEcho(y, fs, 500, 0.5);
 sound(echoSignal, fs);
-audiowrite("audio_4_echo.wav", echoSignal, fs);
+audiowrite(strcat("results/echo/", fileName), echoSignal, fs);
 waitforbuttonpress
 reverberatedSignal = reverberate(y, fs, 20, 1000, 0.8, 0.95);
 sound(reverberatedSignal, fs);
-audiowrite("audio_4_reverberated.wav", reverberatedSignal, fs);
+audiowrite(strcat("results/reverberated/", fileName), reverberatedSignal, fs);
 waitforbuttonpress
 chorusSignal = addChorus(y, fs, 0.02, 0.005, 1, 0.5);
 sound(chorusSignal, fs);
-audiowrite("audio_4_chorus.wav", chorusSignal, fs);
+audiowrite(strcat("results/chorus/", fileName), chorusSignal, fs);
