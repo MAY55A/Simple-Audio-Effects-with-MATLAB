@@ -65,6 +65,27 @@ figure, plot(chorus), title("Signal With Chorus");
 end
 
 
+%ADDVIBRATO Apply a sinusoidally modulated delay to an audio signal.
+%   VIBRATO = ADDVIBRATO(SIGNAL, FS, BASEDELAY, DELAYDEPTH, FM) returns
+%   the signal sampled at a varying delay. Unlike the preceding addChorus
+%   function, which mixes the delayed copy with the original signal,
+%   addVibrato replaces samples with delayed samples (keeping the original
+%   where no earlier input sample is available). This varying delay changes
+%   pitch over time rather than producing a layered voice. FS is the sampling
+%   rate in hertz; BASEDELAY and DELAYDEPTH are in seconds; FM is in hertz.
+%   The resulting signal is also plotted.
+function [vibrato] = addVibrato(signal, fs, baseDelay, delayDepth, fm)
+samples = 1:length(signal);
+t = samples / fs;
+delaySignal = baseDelay + delayDepth * sin(2*pi*fm*t);
+delaySamples = round(delaySignal * fs);
+delayed = samples - delaySamples;
+validInput = delayed(delayed > 0);
+validOutput = samples(delayed > 0);
+vibrato = signal;
+vibrato(validOutput, :) = signal(validInput, :);
+figure, plot(vibrato), title("Signal With Vibrato");  
+end
 
 % Demo: read file, play and plot the original, then apply each
 % effect in sequence. Each result is played and saved to the corresponding 
@@ -89,3 +110,7 @@ waitforbuttonpress
 chorusSignal = addChorus(y, fs, 0.02, 0.005, 1, 0.5);
 sound(chorusSignal, fs);
 audiowrite(strcat("results/chorus/", fileName), chorusSignal, fs);
+waitforbuttonpress
+vibratoSignal = addVibrato(y, fs, 0.01, 0.0005, 5);
+sound(vibratoSignal, fs);
+audiowrite(strcat("results/vibrato/", fileName), vibratoSignal, fs);
